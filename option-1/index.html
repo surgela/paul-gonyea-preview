@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paul Gonyea — Twenty Years of Thinking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500;1,600;1,700&family=Outfit:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+    :root{
+      --cream:#FAF6F0;
+      --linen:#F0EBE3;
+      --warm:#E3DBD0;
+      --taupe:#A89F94;
+      --slate:#6B6560;
+      --navy:#1C2A3A;
+      --deep:#0F1923;
+      --ink:#0A0F14;
+      --gold:#B8963E;
+      --gold-soft:rgba(184,150,62,.12);
+    }
+
+    html{scroll-behavior:smooth}
+    body{font-family:'Outfit',sans-serif;background:var(--cream);color:var(--navy);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+    ::selection{background:var(--navy);color:var(--cream)}
+    a{color:inherit;text-decoration:none}
+    button{cursor:pointer;font-family:inherit}
+
+    /* NAV */
+    .nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(20px,5vw,72px);height:76px;transition:all .4s}
+    .nav.scrolled{background:rgba(250,246,240,.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 1px 0 rgba(0,0,0,.04)}
+    .nav-logo{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--navy)}
+    .nav-links{list-style:none;display:flex;gap:36px}
+    .nav-links a{font-size:12px;font-weight:500;letter-spacing:.08em;color:var(--slate);transition:color .3s}
+    .nav-links a:hover{color:var(--navy)}
+    .nav-cta{padding:10px 28px;background:var(--navy);color:var(--cream);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;transition:all .3s}
+    .nav-cta:hover{background:var(--gold)}
+
+    .nav-toggle{display:none;background:none;border:none;width:28px;height:18px;position:relative;z-index:101}
+    .nav-toggle span{display:block;width:100%;height:1.5px;background:var(--navy);position:absolute;left:0;transition:all .35s cubic-bezier(.16,1,.3,1)}
+    .nav-toggle span:first-child{top:0}.nav-toggle span:nth-child(2){top:50%;transform:translateY(-50%)}.nav-toggle span:last-child{bottom:0}
+    .nav-toggle.open span:first-child{top:50%;transform:rotate(45deg)}.nav-toggle.open span:nth-child(2){opacity:0}.nav-toggle.open span:last-child{bottom:auto;top:50%;transform:rotate(-45deg)}
+
+    .mob-ov{position:fixed;inset:0;background:var(--navy);z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;opacity:0;pointer-events:none;transition:opacity .4s}
+    .mob-ov.open{opacity:1;pointer-events:auto}
+    .mob-ov a{font-family:'Playfair Display',serif;font-size:40px;font-weight:500;color:var(--cream);opacity:0;transform:translateY(14px);transition:all .4s ease,color .3s}
+    .mob-ov.open a{opacity:1;transform:translateY(0)}
+    .mob-ov.open a:nth-child(1){transition-delay:.08s}.mob-ov.open a:nth-child(2){transition-delay:.14s}.mob-ov.open a:nth-child(3){transition-delay:.2s}.mob-ov.open a:nth-child(4){transition-delay:.26s}
+    .mob-ov a:hover{color:var(--gold)}
+
+    /* HERO */
+    .hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;position:relative}
+    .hero-content{display:flex;flex-direction:column;justify-content:center;padding:120px clamp(28px,5vw,72px) 80px clamp(28px,5vw,72px)}
+    .hero-tag{font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:32px;opacity:0;animation:up .7s ease .2s forwards}
+    .hero-h1{font-family:'Playfair Display',serif;font-size:clamp(56px,8vw,110px);font-weight:900;line-height:.92;color:var(--navy);margin-bottom:32px;opacity:0;animation:up 1s cubic-bezier(.16,1,.3,1) .35s forwards}
+    .hero-h1 i{font-style:italic;font-weight:500;color:var(--gold)}
+    .hero-desc{font-size:clamp(15px,1.4vw,17px);font-weight:300;line-height:1.8;color:var(--slate);max-width:400px;margin-bottom:40px;opacity:0;animation:up .8s ease .65s forwards}
+    .hero-btns{display:flex;gap:16px;align-items:center;opacity:0;animation:up .7s ease .85s forwards}
+
+    .hero-visual{background:var(--navy);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+    .hero-visual-text{font-family:'Playfair Display',serif;font-size:clamp(180px,22vw,320px);font-weight:900;color:rgba(255,255,255,.03);line-height:.85;position:absolute;pointer-events:none;user-select:none}
+    .hero-visual-quote{font-family:'Playfair Display',serif;font-size:clamp(22px,2.4vw,32px);font-style:italic;font-weight:400;color:rgba(255,255,255,.7);max-width:380px;text-align:center;line-height:1.5;padding:40px;position:relative}
+    .hero-visual-quote::before,.hero-visual-quote::after{content:'';position:absolute;width:40px;height:40px;border-color:var(--gold);border-style:solid;opacity:.3}
+    .hero-visual-quote::before{top:0;left:0;border-width:1px 0 0 1px}
+    .hero-visual-quote::after{bottom:0;right:0;border-width:0 1px 1px 0}
+
+    .btn-nav{display:inline-flex;align-items:center;gap:10px;padding:16px 40px;background:var(--navy);color:var(--cream);font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;border:none;transition:all .3s}
+    .btn-nav:hover{background:var(--gold);transform:translateY(-2px);box-shadow:0 8px 24px rgba(28,42,58,.15)}
+    .btn-nav svg{width:14px;height:14px;transition:transform .3s}
+    .btn-nav:hover svg{transform:translateX(4px)}
+    .btn-quiet{font-family:'Playfair Display',serif;font-size:15px;font-style:italic;color:var(--slate);display:inline-flex;align-items:center;gap:8px;transition:color .3s,gap .3s}
+    .btn-quiet:hover{color:var(--gold);gap:12px}
+    .btn-quiet svg{width:14px;height:14px}
+
+    @keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+    /* RIBBON */
+    .ribbon{background:var(--navy);padding:20px clamp(20px,5vw,72px);display:flex;align-items:center;justify-content:center;gap:clamp(20px,4vw,56px);flex-wrap:wrap}
+    .ribbon-item{font-family:'Playfair Display',serif;font-size:15px;font-style:italic;color:rgba(255,255,255,.35);transition:color .3s;cursor:default}
+    .ribbon-item:hover{color:var(--gold)}
+    .ribbon-dot{width:4px;height:4px;background:var(--gold);border-radius:50%;opacity:.4}
+
+    /* INTRO */
+    .intro{padding:clamp(80px,12vw,160px) clamp(20px,5vw,72px);max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,100px);align-items:start}
+    .intro-left{}
+    .intro-tag{font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:20px}
+    .intro-h{font-family:'Playfair Display',serif;font-size:clamp(36px,4.5vw,56px);font-weight:800;line-height:1.1;color:var(--navy);margin-bottom:24px}
+    .intro-h i{font-style:italic;font-weight:400}
+    .intro-p{font-size:15px;font-weight:300;line-height:1.85;color:var(--slate)}
+    .intro-p+.intro-p{margin-top:16px}
+
+    .intro-right{padding-top:20px}
+    .pillar{display:grid;grid-template-columns:56px 1fr;gap:16px;padding:28px 0;border-bottom:1px solid var(--warm);transition:all .3s}
+    .pillar:first-child{border-top:1px solid var(--warm)}
+    .pillar:hover{padding-left:8px}
+    .pillar-n{font-family:'Playfair Display',serif;font-size:40px;font-weight:800;color:var(--gold);line-height:1;opacity:.6;transition:opacity .3s}
+    .pillar:hover .pillar-n{opacity:1}
+    .pillar-name{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--navy);margin-bottom:4px}
+    .pillar-desc{font-family:'Playfair Display',serif;font-size:14px;font-style:italic;color:var(--taupe);line-height:1.5}
+
+    /* DARK QUOTE */
+    .dq{background:var(--deep);padding:clamp(100px,14vw,220px) clamp(20px,5vw,72px);text-align:center;position:relative;overflow:hidden}
+    .dq::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:500px;height:500px;background:radial-gradient(circle,var(--gold-soft) 0%,transparent 70%);pointer-events:none}
+    .dq-marks{display:flex;justify-content:center;margin-bottom:32px;position:relative}
+    .dq-marks svg{width:48px;height:36px;color:var(--gold);opacity:.4}
+    .dq blockquote{font-family:'Playfair Display',serif;font-size:clamp(24px,3.8vw,48px);font-weight:400;font-style:italic;line-height:1.35;color:rgba(255,255,255,.85);max-width:880px;margin:0 auto 48px;position:relative}
+    .dq-line{width:1px;height:40px;background:var(--gold);margin:0 auto 20px;opacity:.4}
+    .dq-attr{font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.3);position:relative}
+
+    /* TALKS */
+    .talks{padding:clamp(80px,10vw,140px) clamp(20px,5vw,72px)}
+    .talks-top{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:56px;max-width:1200px;margin-left:auto;margin-right:auto}
+    .talks-h{font-family:'Playfair Display',serif;font-size:clamp(40px,5.5vw,64px);font-weight:800;color:var(--navy);line-height:1}
+    .talks-h i{font-style:italic;font-weight:400}
+    .talks-all{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--taupe);display:flex;align-items:center;gap:8px;transition:color .3s,gap .3s;flex-shrink:0}
+    .talks-all:hover{color:var(--gold);gap:12px}
+    .talks-all svg{width:14px;height:14px}
+
+    .talks-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:1200px;margin:0 auto}
+    .talk{background:var(--linen);padding:clamp(28px,3vw,44px);display:flex;flex-direction:column;position:relative;transition:all .45s cubic-bezier(.16,1,.3,1)}
+    .talk::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.25,.46,.45,.94)}
+    .talk:hover{background:var(--cream);transform:translateY(-6px);box-shadow:0 20px 56px rgba(0,0,0,.06);z-index:2}
+    .talk:hover::after{transform:scaleX(1)}
+
+    .talk-n{font-family:'Playfair Display',serif;font-size:clamp(56px,7vw,80px);font-weight:900;color:var(--warm);line-height:1;margin-bottom:20px;transition:color .4s}
+    .talk:hover .talk-n{color:var(--gold)}
+    .talk-cat{font-size:10px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:12px}
+    .talk-title{font-family:'Playfair Display',serif;font-size:clamp(20px,2.2vw,26px);font-weight:700;color:var(--navy);line-height:1.2;margin-bottom:14px;transition:color .3s}
+    .talk:hover .talk-title{color:var(--gold)}
+    .talk-ex{font-size:14px;font-weight:300;line-height:1.8;color:var(--slate);flex:1;margin-bottom:28px}
+    .talk-go{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--navy);display:flex;align-items:center;gap:8px;transition:color .3s,gap .3s}
+    .talk:hover .talk-go{color:var(--gold);gap:12px}
+    .talk-go svg{width:14px;height:14px}
+
+    /* BOOKS */
+    .books{background:var(--linen);padding:clamp(80px,10vw,140px) clamp(20px,5vw,72px)}
+    .books-inner{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,100px);align-items:start}
+    .books-h{font-family:'Playfair Display',serif;font-size:clamp(36px,4.5vw,52px);font-weight:800;color:var(--navy);line-height:1.1;margin-bottom:16px}
+    .books-h i{font-style:italic;font-weight:400}
+    .books-p{font-family:'Playfair Display',serif;font-size:16px;font-style:italic;color:var(--taupe);line-height:1.65;max-width:400px;margin-bottom:28px}
+
+    .book{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:20px 0;border-bottom:1px solid var(--warm);transition:all .3s}
+    .book:first-child{border-top:1px solid var(--warm)}
+    .book:hover{padding-left:10px;border-color:var(--gold)}
+    .book-t{font-family:'Playfair Display',serif;font-size:clamp(17px,1.8vw,22px);font-style:italic;color:var(--navy);transition:color .3s}
+    .book:hover .book-t{color:var(--gold)}
+    .book-a{font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--taupe);white-space:nowrap}
+
+    /* SUBSCRIBE */
+    .sub{padding:clamp(100px,14vw,200px) clamp(20px,5vw,72px);text-align:center}
+    .sub-h{font-family:'Playfair Display',serif;font-size:clamp(40px,6vw,72px);font-weight:800;color:var(--navy);margin-bottom:16px}
+    .sub-h i{font-style:italic;font-weight:400}
+    .sub-p{font-family:'Playfair Display',serif;font-size:17px;font-style:italic;color:var(--taupe);max-width:400px;margin:0 auto 48px;line-height:1.6}
+    .sub-form{display:flex;max-width:480px;margin:0 auto;overflow:hidden;border:2px solid var(--navy);transition:border-color .3s}
+    .sub-form:focus-within{border-color:var(--gold)}
+    .sub-in{flex:1;padding:16px 24px;border:none;background:transparent;font-family:'Outfit',sans-serif;font-size:14px;font-weight:300;color:var(--navy);outline:none}
+    .sub-in::placeholder{color:var(--taupe)}
+    .sub-btn{padding:16px 36px;background:var(--navy);color:var(--cream);border:none;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;transition:background .3s}
+    .sub-btn:hover{background:var(--gold)}
+    .sub-sm{font-size:12px;font-weight:300;color:var(--taupe);margin-top:14px}
+
+    /* FINAL */
+    .final{padding:clamp(120px,16vw,240px) clamp(20px,5vw,72px);background:var(--navy);text-align:center;position:relative;overflow:hidden}
+    .final::before{content:'';position:absolute;top:-30%;left:50%;transform:translateX(-50%);width:600px;height:600px;background:radial-gradient(circle,var(--gold-soft) 0%,transparent 60%);pointer-events:none}
+    .final-tag{font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:24px;position:relative}
+    .final-h{font-family:'Playfair Display',serif;font-size:clamp(48px,9vw,110px);font-weight:900;color:var(--cream);line-height:.9;margin-bottom:16px;position:relative}
+    .final-h i{font-style:italic;font-weight:400;color:var(--gold)}
+    .final-p{font-family:'Playfair Display',serif;font-size:17px;font-style:italic;color:rgba(255,255,255,.35);margin-bottom:48px;position:relative}
+    .final-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;position:relative}
+    .btn-gold{display:inline-flex;align-items:center;gap:10px;padding:18px 48px;background:var(--gold);color:var(--ink);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;border:none;transition:all .3s}
+    .btn-gold:hover{background:#CEAB52;transform:translateY(-2px);box-shadow:0 12px 32px rgba(184,150,62,.25)}
+    .btn-gold svg{width:14px;height:14px}
+    .btn-outline{display:inline-flex;align-items:center;padding:17px 44px;border:1.5px solid rgba(255,255,255,.2);background:transparent;color:var(--cream);font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;transition:all .3s}
+    .btn-outline:hover{border-color:var(--gold);color:var(--gold)}
+
+    /* FOOTER */
+    .footer{padding:48px clamp(20px,5vw,72px) 24px;background:var(--ink);color:rgba(255,255,255,.15)}
+    .footer-top{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:40px;border-bottom:1px solid rgba(255,255,255,.04)}
+    .footer-name{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:rgba(255,255,255,.3)}
+    .footer-desc{font-family:'Playfair Display',serif;font-size:13px;font-style:italic;color:rgba(255,255,255,.1);margin-top:6px;max-width:300px;line-height:1.5}
+    .footer-links{list-style:none;display:flex;gap:24px}
+    .footer-links a{font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.12);transition:color .3s}
+    .footer-links a:hover{color:var(--gold)}
+    .footer-bottom{display:flex;justify-content:space-between;padding-top:16px;font-size:10px;color:rgba(255,255,255,.06)}
+    .footer-bottom a{color:rgba(255,255,255,.1);transition:color .3s}
+    .footer-bottom a:hover{color:var(--gold)}
+
+    /* REVEALS */
+    .rv{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.16,1,.3,1),transform .9s cubic-bezier(.16,1,.3,1)}
+    .rv.v{opacity:1;transform:translateY(0)}
+    .d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
+
+    /* RESPONSIVE */
+    @media(max-width:1024px){.talks-grid{grid-template-columns:1fr 1fr}}
+    @media(max-width:768px){
+      .nav-links,.nav-cta{display:none}.nav-toggle{display:block}
+      .hero{grid-template-columns:1fr;min-height:auto}
+      .hero-visual{min-height:50vh}
+      .hero-content{padding-top:100px;padding-bottom:60px}
+      .hero-btns{flex-direction:column;width:100%}
+      .btn-nav{width:100%;justify-content:center}
+      .ribbon{display:none}
+      .intro{grid-template-columns:1fr}
+      .talks-grid{grid-template-columns:1fr}
+      .talks-top{flex-direction:column;align-items:flex-start;gap:16px}
+      .books-inner{grid-template-columns:1fr}
+      .book{flex-direction:column;gap:4px}
+      .sub-form{flex-direction:column;border:none}
+      .sub-in{border:2px solid var(--navy);margin-bottom:8px}
+      .sub-btn{padding:16px}
+      .final-btns{flex-direction:column;align-items:center}
+      .btn-gold,.btn-outline{width:100%;max-width:300px;justify-content:center}
+      .footer-top{flex-direction:column;gap:24px}
+      .footer-links{flex-wrap:wrap;gap:12px}
+      .footer-bottom{flex-direction:column;gap:4px;text-align:center}
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="nav">
+    <a href="index.html" class="nav-logo">Paul Gonyea</a>
+    <ul class="nav-links">
+      <li><a href="about.html">About</a></li>
+      <li><a href="archive.html">Archive</a></li>
+      <li><a href="reading-list.html">Reading List</a></li>
+    </ul>
+    <a href="#subscribe" class="nav-cta">Subscribe</a>
+    <button class="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  </nav>
+  <div class="mob-ov" aria-hidden="true">
+    <a href="about.html">About</a>
+    <a href="archive.html">Archive</a>
+    <a href="reading-list.html">Reading List</a>
+    <a href="#subscribe">Subscribe</a>
+  </div>
+
+  <main id="main">
+
+    <!-- HERO SPLIT -->
+    <section class="hero">
+      <div class="hero-content">
+        <p class="hero-tag">The Collected Talks</p>
+        <h1 class="hero-h1">Paul<br><i>Gonyea</i></h1>
+        <p class="hero-desc">Twenty years as Senior Minister at the Spiritual Living Center of Atlanta. A body of work about what it means to be fully alive.</p>
+        <div class="hero-btns">
+          <a href="archive.html" class="btn-nav">Enter the Archive <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+          <a href="about.html" class="btn-quiet">About Paul <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-visual-text" aria-hidden="true">PG</div>
+        <div class="hero-visual-quote">"We are spiritually designed to live well. We just forgot how."</div>
+      </div>
+    </section>
+
+    <!-- RIBBON -->
+    <div class="ribbon" aria-hidden="true">
+      <span class="ribbon-item">Health</span><span class="ribbon-dot"></span>
+      <span class="ribbon-item">Wealth</span><span class="ribbon-dot"></span>
+      <span class="ribbon-item">Creative Expression</span><span class="ribbon-dot"></span>
+      <span class="ribbon-item">Relationships</span>
+    </div>
+
+    <!-- INTRO -->
+    <section class="intro">
+      <div class="intro-left">
+        <p class="intro-tag rv">About the Work</p>
+        <h2 class="intro-h rv d1">The ancient made <i>usable.</i></h2>
+        <p class="intro-p rv d2">Paul spent two decades exploring the questions most people avoid — about purpose, about grief, about what happens when you stop playing it safe.</p>
+        <p class="intro-p rv d3">Drawing from Ernest Holmes, Emerson, Troward, Tolle, and the broad sweep of world philosophy, he built a practice around one idea: that ancient wisdom should be usable in an ordinary life.</p>
+      </div>
+      <div class="intro-right">
+        <div class="pillar rv">
+          <span class="pillar-n">I</span>
+          <div><div class="pillar-name">Health</div><div class="pillar-desc">The body as a vessel for the mind's highest work.</div></div>
+        </div>
+        <div class="pillar rv d1">
+          <span class="pillar-n">II</span>
+          <div><div class="pillar-name">Wealth</div><div class="pillar-desc">Prosperity as evidence of aligned thinking, not accumulation.</div></div>
+        </div>
+        <div class="pillar rv d2">
+          <span class="pillar-n">III</span>
+          <div><div class="pillar-name">Creative Expression</div><div class="pillar-desc">The work you were made to do — not the job you were told to take.</div></div>
+        </div>
+        <div class="pillar rv d3">
+          <span class="pillar-n">IV</span>
+          <div><div class="pillar-name">Relationships</div><div class="pillar-desc">Connection as the practice ground for every spiritual principle.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DARK QUOTE -->
+    <section class="dq">
+      <div class="dq-marks rv"><svg viewBox="0 0 48 36" fill="currentColor"><path d="M0 36V20.4C0 7.2 8.4 1.2 20.4 0l2.4 4.8C13.2 6.6 10.2 11.4 9.6 18H20v18H0Zm28 0V20.4C28 7.2 36.4 1.2 48.4 0l2.4 4.8C41.2 6.6 38.2 11.4 37.6 18H48v18H28Z"/></svg></div>
+      <blockquote class="rv d1">Non-living is what we are doing when we are responding to the world's rules and the world's expectations, rather than responding to the music of our own heart.</blockquote>
+      <div class="dq-line rv d2"></div>
+      <p class="dq-attr rv d3">Paul Gonyea &mdash; The Deadly Art of Non-Living</p>
+    </section>
+
+    <!-- TALKS -->
+    <section class="talks">
+      <div class="talks-top">
+        <h2 class="talks-h rv">Selected <i>Talks</i></h2>
+        <a href="archive.html" class="talks-all rv d1">View all <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+      </div>
+      <div class="talks-grid">
+        <a href="archive/the-deadly-art-of-non-living.html" class="talk rv">
+          <div class="talk-n">I</div>
+          <div class="talk-cat">Purpose</div>
+          <h3 class="talk-title">The Deadly Art of Non-Living</h3>
+          <p class="talk-ex">I'm not talking about being dead, at least not physically. I'm talking about the way many of us go through life without enjoying all the pleasures that are open to us.</p>
+          <span class="talk-go">Read this talk <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+        </a>
+        <a href="archive/living-a-grateful-life.html" class="talk rv d1">
+          <div class="talk-n">II</div>
+          <div class="talk-cat">Gratitude</div>
+          <h3 class="talk-title">Living a Grateful Life</h3>
+          <p class="talk-ex">Gratitude is not a courtesy. It is a creative force — an act of attention so deliberate that it reshapes what comes next.</p>
+          <span class="talk-go">Read this talk <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+        </a>
+        <a href="archive/believing-always-comes-first.html" class="talk rv d2">
+          <div class="talk-n">III</div>
+          <div class="talk-cat">The Basics</div>
+          <h3 class="talk-title">Believing Always Comes First</h3>
+          <p class="talk-ex">The world tells you to see it before you believe it. But every great life was built the other way around.</p>
+          <span class="talk-go">Read this talk <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+        </a>
+      </div>
+    </section>
+
+    <!-- BOOKS -->
+    <section class="books">
+      <div class="books-inner">
+        <div>
+          <p class="intro-tag rv">The Lineage</p>
+          <h2 class="books-h rv d1">What Shaped <i>His Thinking</i></h2>
+          <p class="books-p rv d2">These are not recommendations — they are sources. Reading them alongside his talks reveals how he made these ideas liveable.</p>
+          <a href="reading-list.html" class="btn-quiet rv d3">Full reading list <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+        </div>
+        <div>
+          <div class="book rv"><span class="book-t">Science of Mind</span><span class="book-a">Ernest Holmes</span></div>
+          <div class="book rv d1"><span class="book-t">The Power of Now</span><span class="book-a">Eckhart Tolle</span></div>
+          <div class="book rv d1"><span class="book-t">Tao Te Ching</span><span class="book-a">Lao Tzu</span></div>
+          <div class="book rv d2"><span class="book-t">Essays</span><span class="book-a">Ralph Waldo Emerson</span></div>
+          <div class="book rv d2"><span class="book-t">The Creative Process in the Individual</span><span class="book-a">Judge Thomas Troward</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUBSCRIBE -->
+    <section class="sub" id="subscribe">
+      <h2 class="sub-h rv">Stay <i>Close</i></h2>
+      <p class="sub-p rv d1">One talk, once a week. No noise — just twenty years of hard-won wisdom in your inbox.</p>
+      <form class="sub-form rv d2" action="#" method="POST">
+        <input type="email" class="sub-in" placeholder="Your email address" aria-label="Email address" required>
+        <button type="submit" class="sub-btn">Subscribe</button>
+      </form>
+      <p class="sub-sm rv d3">Unsubscribe anytime.</p>
+    </section>
+
+    <!-- FINAL -->
+    <section class="final">
+      <p class="final-tag rv">Begin Anywhere</p>
+      <h2 class="final-h rv d1">Start <i>Reading</i></h2>
+      <p class="final-p rv d2">Twenty years of talks. Thirteen to start with.</p>
+      <div class="final-btns rv d3">
+        <a href="archive.html" class="btn-gold">Enter the Archive <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+        <a href="#subscribe" class="btn-outline">Subscribe</a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="footer-top">
+      <div><div class="footer-name">Paul Gonyea</div><p class="footer-desc">Preserving twenty years of teaching from the Spiritual Living Center of Atlanta.</p></div>
+      <ul class="footer-links"><li><a href="about.html">About</a></li><li><a href="archive.html">Archive</a></li><li><a href="reading-list.html">Reading List</a></li><li><a href="#subscribe">Subscribe</a></li></ul>
+    </div>
+    <div class="footer-bottom"><span>&copy; 2026 Paul Gonyea</span><span>Site by <a href="https://surgelab.co" target="_blank" rel="noopener">Surge Lab</a></span></div>
+  </footer>
+
+  <script>
+    const nav=document.querySelector('.nav');window.addEventListener('scroll',()=>{nav.classList.toggle('scrolled',window.scrollY>60)},{passive:true});
+    const t=document.querySelector('.nav-toggle'),o=document.querySelector('.mob-ov');
+    t.addEventListener('click',()=>{const x=t.classList.toggle('open');o.classList.toggle('open');o.setAttribute('aria-hidden',!x);t.setAttribute('aria-expanded',x);document.body.style.overflow=x?'hidden':''});
+    o.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{t.classList.remove('open');o.classList.remove('open');o.setAttribute('aria-hidden','true');t.setAttribute('aria-expanded','false');document.body.style.overflow=''}));
+    const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('v');io.unobserve(e.target)}})},{threshold:.1,rootMargin:'0px 0px -40px 0px'});
+    document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+    document.querySelectorAll('a[href^="#"]').forEach(a=>{a.addEventListener('click',function(e){const t=document.querySelector(this.getAttribute('href'));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'})}})});
+  </script>
+</body>
+</html>

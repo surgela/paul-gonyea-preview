@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paul Gonyea — Twenty Years of Thinking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+    :root {
+      --bg: #F2EDE7;
+      --white: #FDFAF6;
+      --cream: #E8E0D4;
+      --sand: #C4B9A8;
+      --stone: #8A7E70;
+      --walnut: #5C5143;
+      --espresso: #3A322A;
+      --night: #1B1816;
+      --bronze: #A0804A;
+      --amber: #C49A52;
+      --rust: #9E6B3A;
+    }
+
+    html{scroll-behavior:smooth}
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--espresso);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+    ::selection{background:var(--bronze);color:#fff}
+    a{color:inherit;text-decoration:none}
+    button{cursor:pointer;font-family:inherit}
+
+    /* === NAV === */
+    .nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(20px,5vw,72px);height:72px;transition:all .4s ease}
+    .nav.scrolled{background:rgba(242,237,231,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 1px 0 rgba(0,0,0,.05)}
+    .nav-name{font-family:'Cinzel',serif;font-size:15px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--espresso)}
+    .nav-links{list-style:none;display:flex;gap:36px}
+    .nav-links a{font-size:11px;font-weight:500;letter-spacing:.13em;text-transform:uppercase;color:var(--stone);transition:color .3s}
+    .nav-links a:hover{color:var(--espresso)}
+    .nav-sub{padding:10px 28px;border:1.5px solid var(--bronze);font-family:'Cinzel',serif;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--bronze);transition:all .3s}
+    .nav-sub:hover{background:var(--bronze);color:#fff}
+
+    .nav-toggle{display:none;background:none;border:none;width:26px;height:18px;position:relative;z-index:101}
+    .nav-toggle span{display:block;width:100%;height:2px;background:var(--espresso);position:absolute;left:0;transition:all .35s cubic-bezier(.16,1,.3,1)}
+    .nav-toggle span:first-child{top:0}.nav-toggle span:nth-child(2){top:50%;transform:translateY(-50%)}.nav-toggle span:last-child{bottom:0}
+    .nav-toggle.open span:first-child{top:50%;transform:rotate(45deg)}.nav-toggle.open span:nth-child(2){opacity:0}.nav-toggle.open span:last-child{bottom:auto;top:50%;transform:rotate(-45deg)}
+
+    .mob-overlay{position:fixed;inset:0;background:var(--night);z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;opacity:0;pointer-events:none;transition:opacity .4s}
+    .mob-overlay.open{opacity:1;pointer-events:auto}
+    .mob-overlay a{font-family:'Cinzel',serif;font-size:32px;font-weight:600;color:var(--cream);opacity:0;transform:translateY(16px);transition:all .4s ease,color .3s}
+    .mob-overlay.open a{opacity:1;transform:translateY(0)}
+    .mob-overlay.open a:nth-child(1){transition-delay:.08s}.mob-overlay.open a:nth-child(2){transition-delay:.14s}.mob-overlay.open a:nth-child(3){transition-delay:.2s}.mob-overlay.open a:nth-child(4){transition-delay:.26s}
+    .mob-overlay a:hover{color:var(--amber)}
+
+    /* === HERO === */
+    .hero{min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding:0 clamp(20px,5vw,72px) clamp(60px,8vw,100px);position:relative}
+
+    .hero-tag{font-size:10px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--bronze);margin-bottom:28px;display:flex;align-items:center;gap:16px;opacity:0;animation:rise .8s ease .3s forwards}
+    .hero-tag::before{content:'';width:32px;height:1.5px;background:var(--bronze)}
+
+    .hero-h1{font-family:'Cinzel',serif;font-size:clamp(52px,11vw,180px);font-weight:900;line-height:.88;letter-spacing:-.01em;color:var(--night);margin-bottom:32px;opacity:0;animation:rise 1.1s cubic-bezier(.16,1,.3,1) .4s forwards}
+    .hero-h1 span{display:block}
+    .hero-h1 .surname{font-style:italic;font-family:'Libre Baskerville',serif;font-weight:700;color:var(--bronze)}
+
+    .hero-bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;opacity:0;animation:rise .8s ease .8s forwards}
+    .hero-desc{font-family:'Libre Baskerville',serif;font-size:clamp(15px,1.6vw,19px);font-style:italic;color:var(--walnut);max-width:400px;line-height:1.65}
+    .hero-ctas{display:flex;gap:16px;flex-shrink:0}
+
+    .btn-fill{display:inline-flex;align-items:center;gap:10px;padding:16px 40px;background:var(--night);color:var(--bg);font-family:'Cinzel',serif;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;border:none;transition:all .35s}
+    .btn-fill:hover{background:var(--bronze);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+    .btn-fill svg{width:14px;height:14px;transition:transform .3s}
+    .btn-fill:hover svg{transform:translateX(4px)}
+
+    .btn-line{display:inline-flex;align-items:center;gap:8px;font-family:'Libre Baskerville',serif;font-size:14px;font-style:italic;color:var(--walnut);transition:color .3s,gap .3s}
+    .btn-line:hover{color:var(--bronze);gap:12px}
+    .btn-line svg{width:14px;height:14px}
+
+    @keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+
+    /* === MARQUEE === */
+    .marquee{border-top:1.5px solid var(--sand);border-bottom:1.5px solid var(--sand);padding:18px 0;overflow:hidden;white-space:nowrap}
+    .marquee-track{display:inline-flex;animation:scroll 50s linear infinite}
+    .marquee:hover .marquee-track{animation-play-state:paused}
+    .marquee-item{font-family:'Cinzel',serif;font-size:clamp(13px,1.4vw,16px);font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sand);padding:0 clamp(20px,3vw,48px);transition:color .3s;cursor:default}
+    .marquee-item:hover{color:var(--espresso)}
+    .marquee-sep{color:var(--bronze);font-size:8px;display:inline-flex;align-items:center;padding:0 4px}
+    @keyframes scroll{to{transform:translateX(-50%)}}
+
+    /* === INTRO === */
+    .intro{display:grid;grid-template-columns:1fr 1fr;gap:0;min-height:80vh}
+    .intro-left{background:var(--night);color:var(--cream);padding:clamp(60px,8vw,120px) clamp(28px,5vw,72px);display:flex;flex-direction:column;justify-content:center}
+    .intro-eyebrow{font-size:10px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--bronze);margin-bottom:32px;display:flex;align-items:center;gap:14px}
+    .intro-eyebrow::before{content:'';width:24px;height:1.5px;background:var(--bronze)}
+    .intro-heading{font-family:'Cinzel',serif;font-size:clamp(28px,3.5vw,48px);font-weight:700;line-height:1.15;margin-bottom:28px}
+    .intro-heading em{font-style:italic;font-weight:400;font-family:'Libre Baskerville',serif;color:var(--amber)}
+    .intro-text{font-size:15px;font-weight:300;line-height:1.85;color:var(--sand);max-width:480px}
+    .intro-text+.intro-text{margin-top:16px}
+
+    .intro-right{background:var(--cream);padding:clamp(60px,8vw,120px) clamp(28px,5vw,72px);display:flex;flex-direction:column;justify-content:center;gap:28px}
+    .pillar-row{display:flex;align-items:flex-start;gap:20px;padding:24px 0;border-bottom:1px solid var(--sand);transition:padding-left .3s}
+    .pillar-row:first-child{border-top:1px solid var(--sand)}
+    .pillar-row:hover{padding-left:8px}
+    .pillar-num{font-family:'Cinzel',serif;font-size:28px;font-weight:800;color:var(--bronze);line-height:1;min-width:36px}
+    .pillar-info{}
+    .pillar-name{font-family:'Cinzel',serif;font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--espresso);margin-bottom:6px}
+    .pillar-desc{font-family:'Libre Baskerville',serif;font-size:13px;font-style:italic;color:var(--stone);line-height:1.6}
+
+    /* === QUOTE === */
+    .quote{padding:clamp(100px,14vw,220px) clamp(20px,5vw,72px);text-align:center;position:relative}
+    .quote-num{font-family:'Cinzel',serif;font-size:clamp(120px,20vw,300px);font-weight:900;color:var(--cream);position:absolute;top:50%;left:50%;transform:translate(-50%,-55%);line-height:1;pointer-events:none;user-select:none}
+    .quote blockquote{font-family:'Libre Baskerville',serif;font-size:clamp(22px,3.2vw,40px);font-style:italic;line-height:1.45;color:var(--espresso);max-width:820px;margin:0 auto 40px;position:relative}
+    .quote-rule{width:48px;height:2px;background:var(--bronze);margin:0 auto 20px}
+    .quote-attr{font-family:'Cinzel',serif;font-size:11px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--stone);position:relative}
+
+    /* === TALKS === */
+    .talks{padding:clamp(80px,10vw,140px) 0}
+    .talks-top{padding:0 clamp(20px,5vw,72px);margin-bottom:56px;display:flex;align-items:flex-end;justify-content:space-between}
+    .talks-label{font-size:10px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--bronze);margin-bottom:12px;display:flex;align-items:center;gap:14px}
+    .talks-label::before{content:'';width:24px;height:1.5px;background:var(--bronze)}
+    .talks-h2{font-family:'Cinzel',serif;font-size:clamp(36px,5vw,60px);font-weight:800;color:var(--night);line-height:1.05}
+    .talks-all{font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--stone);display:flex;align-items:center;gap:8px;transition:color .3s,gap .3s;flex-shrink:0}
+    .talks-all:hover{color:var(--bronze);gap:12px}
+    .talks-all svg{width:14px;height:14px}
+
+    .talks-grid{display:grid;grid-template-columns:repeat(3,1fr)}
+    .talk{padding:clamp(32px,4vw,56px);border:1px solid var(--sand);border-right:none;display:flex;flex-direction:column;position:relative;overflow:hidden;transition:all .45s cubic-bezier(.16,1,.3,1)}
+    .talk:last-child{border-right:1px solid var(--sand)}
+    .talk::after{content:'';position:absolute;bottom:0;left:0;width:100%;height:4px;background:var(--bronze);transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.25,.46,.45,.94)}
+    .talk:hover{background:var(--white);transform:translateY(-8px);box-shadow:0 24px 64px rgba(0,0,0,.08);z-index:2}
+    .talk:hover::after{transform:scaleX(1)}
+
+    .talk-n{font-family:'Cinzel',serif;font-size:clamp(48px,6vw,80px);font-weight:900;color:var(--cream);line-height:1;margin-bottom:20px;transition:color .4s}
+    .talk:hover .talk-n{color:var(--bronze)}
+    .talk-cat{font-size:10px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--bronze);margin-bottom:14px}
+    .talk-title{font-family:'Cinzel',serif;font-size:clamp(18px,2vw,24px);font-weight:700;color:var(--night);line-height:1.25;margin-bottom:14px;transition:color .3s}
+    .talk:hover .talk-title{color:var(--bronze)}
+    .talk-ex{font-family:'Libre Baskerville',serif;font-size:14px;font-style:italic;line-height:1.7;color:var(--stone);flex:1;margin-bottom:28px}
+    .talk-link{font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--espresso);display:flex;align-items:center;gap:8px;transition:color .3s,gap .3s}
+    .talk:hover .talk-link{color:var(--bronze);gap:12px}
+    .talk-link svg{width:14px;height:14px}
+
+    /* === BOOKS === */
+    .books{background:var(--night);padding:clamp(80px,10vw,140px) clamp(20px,5vw,72px);display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,100px);align-items:start}
+    .books-left{position:sticky;top:100px}
+    .books-label{font-size:10px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--bronze);margin-bottom:16px;display:flex;align-items:center;gap:14px}
+    .books-label::before{content:'';width:24px;height:1.5px;background:var(--bronze)}
+    .books-h2{font-family:'Cinzel',serif;font-size:clamp(32px,4vw,52px);font-weight:800;color:var(--cream);line-height:1.1;margin-bottom:20px}
+    .books-desc{font-family:'Libre Baskerville',serif;font-size:15px;font-style:italic;color:var(--sand);line-height:1.7;max-width:400px;margin-bottom:32px}
+    .books-right{display:flex;flex-direction:column}
+    .book{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:20px 0;border-bottom:1px solid rgba(255,255,255,.06);transition:padding-left .3s}
+    .book:hover{padding-left:12px}
+    .book-t{font-family:'Libre Baskerville',serif;font-size:clamp(16px,1.8vw,20px);font-style:italic;color:var(--cream);transition:color .3s}
+    .book:hover .book-t{color:var(--amber)}
+    .book-a{font-family:'Cinzel',serif;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--stone);white-space:nowrap}
+
+    /* === SUBSCRIBE === */
+    .subscribe{padding:clamp(100px,14vw,200px) clamp(20px,5vw,72px);text-align:center}
+    .sub-h{font-family:'Cinzel',serif;font-size:clamp(36px,5.5vw,64px);font-weight:800;color:var(--night);margin-bottom:16px}
+    .sub-p{font-family:'Libre Baskerville',serif;font-size:16px;font-style:italic;color:var(--stone);max-width:420px;margin:0 auto 48px;line-height:1.65}
+    .sub-form{display:flex;max-width:480px;margin:0 auto;overflow:hidden;border:2px solid var(--espresso);transition:border-color .3s}
+    .sub-form:focus-within{border-color:var(--bronze)}
+    .sub-input{flex:1;padding:16px 24px;border:none;background:transparent;font-family:'Inter',sans-serif;font-size:14px;font-weight:300;color:var(--espresso);outline:none}
+    .sub-input::placeholder{color:var(--sand)}
+    .sub-btn{padding:16px 36px;background:var(--espresso);color:var(--bg);border:none;font-family:'Cinzel',serif;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;transition:background .3s}
+    .sub-btn:hover{background:var(--bronze)}
+    .sub-micro{font-size:12px;font-weight:300;color:var(--stone);margin-top:14px}
+
+    /* === FINAL === */
+    .final{padding:clamp(120px,16vw,240px) clamp(20px,5vw,72px);background:var(--espresso);text-align:center;position:relative;overflow:hidden}
+    .final::before{content:'';position:absolute;top:-40%;left:50%;transform:translateX(-50%);width:800px;height:800px;background:radial-gradient(circle,rgba(160,128,74,.08) 0%,transparent 55%);pointer-events:none}
+    .final-tag{font-size:10px;font-weight:500;letter-spacing:.25em;text-transform:uppercase;color:var(--bronze);margin-bottom:24px;position:relative}
+    .final-h{font-family:'Cinzel',serif;font-size:clamp(44px,8vw,100px);font-weight:900;color:var(--cream);line-height:1;margin-bottom:16px;position:relative}
+    .final-p{font-family:'Libre Baskerville',serif;font-size:16px;font-style:italic;color:var(--stone);margin-bottom:48px;position:relative}
+    .final-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;position:relative}
+    .btn-gold{display:inline-flex;align-items:center;gap:10px;padding:18px 48px;background:var(--bronze);color:#fff;font-family:'Cinzel',serif;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;border:none;transition:all .35s}
+    .btn-gold:hover{background:var(--amber);transform:translateY(-2px);box-shadow:0 12px 32px rgba(160,128,74,.3)}
+    .btn-gold svg{width:14px;height:14px}
+    .btn-ghost{display:inline-flex;align-items:center;padding:17px 44px;border:1.5px solid var(--stone);background:transparent;color:var(--cream);font-family:'Cinzel',serif;font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;transition:all .35s}
+    .btn-ghost:hover{border-color:var(--bronze);color:var(--bronze)}
+
+    /* === FOOTER === */
+    .footer{padding:48px clamp(20px,5vw,72px) 28px;background:var(--night);color:rgba(255,255,255,.2)}
+    .footer-top{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:48px;border-bottom:1px solid rgba(255,255,255,.04)}
+    .footer-brand{font-family:'Cinzel',serif;font-size:14px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.3)}
+    .footer-desc{font-family:'Libre Baskerville',serif;font-size:12px;font-style:italic;color:rgba(255,255,255,.1);margin-top:8px;max-width:300px;line-height:1.6}
+    .footer-links{list-style:none;display:flex;gap:28px}
+    .footer-links a{font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.15);transition:color .3s}
+    .footer-links a:hover{color:rgba(255,255,255,.4)}
+    .footer-bottom{display:flex;justify-content:space-between;padding-top:20px;font-size:10px;color:rgba(255,255,255,.08)}
+    .footer-bottom a{color:rgba(255,255,255,.12);transition:color .3s}
+    .footer-bottom a:hover{color:rgba(255,255,255,.3)}
+
+    /* === REVEALS === */
+    .rv{opacity:0;transform:translateY(32px);transition:opacity .9s cubic-bezier(.16,1,.3,1),transform .9s cubic-bezier(.16,1,.3,1)}
+    .rv.v{opacity:1;transform:translateY(0)}
+    .rv-1{transition-delay:.1s}.rv-2{transition-delay:.2s}.rv-3{transition-delay:.3s}.rv-4{transition-delay:.4s}
+
+    /* === RESPONSIVE === */
+    @media(max-width:1024px){
+      .talks-grid{grid-template-columns:1fr 1fr}
+      .talk:last-child{border-right:1px solid var(--sand)}
+      .talk:nth-child(2){border-right:none}
+    }
+    @media(max-width:768px){
+      .nav-links,.nav-sub{display:none}.nav-toggle{display:block}
+      .hero{justify-content:center;padding-top:100px}
+      .hero-bottom{flex-direction:column;align-items:flex-start}
+      .hero-ctas{flex-direction:column;width:100%}
+      .btn-fill{width:100%;justify-content:center}
+      .intro{grid-template-columns:1fr}
+      .talks-grid{grid-template-columns:1fr}
+      .talk{border-right:1px solid var(--sand) !important}
+      .talks-top{flex-direction:column;align-items:flex-start;gap:16px}
+      .books{grid-template-columns:1fr}
+      .books-left{position:static}
+      .book{flex-direction:column;gap:4px}
+      .book-a{padding-left:0}
+      .sub-form{flex-direction:column;border:none}
+      .sub-input{border:2px solid var(--espresso);margin-bottom:8px}
+      .sub-btn{padding:16px}
+      .final-btns{flex-direction:column;align-items:center}
+      .btn-gold,.btn-ghost{width:100%;max-width:300px;justify-content:center}
+      .footer-top{flex-direction:column;gap:28px}
+      .footer-links{flex-wrap:wrap;gap:14px}
+      .footer-bottom{flex-direction:column;gap:4px;text-align:center}
+    }
+    @media print{.nav,.mob-overlay,.marquee,.subscribe,.final,.footer{display:none}body{background:#fff;color:#111}.intro-left{background:#222;color:#eee}.books{background:#222;color:#eee}}
+  </style>
+</head>
+<body>
+  <a href="#m" class="skip" style="position:absolute;top:-100%;left:16px;background:var(--night);color:var(--bg);padding:8px 16px;font-size:14px;z-index:999">Skip to content</a>
+
+  <nav class="nav">
+    <a href="index.html" class="nav-name">Paul Gonyea</a>
+    <ul class="nav-links">
+      <li><a href="about.html">About</a></li>
+      <li><a href="archive.html">Archive</a></li>
+      <li><a href="reading-list.html">Reading List</a></li>
+    </ul>
+    <a href="#subscribe" class="nav-sub">Subscribe</a>
+    <button class="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  </nav>
+  <div class="mob-overlay" aria-hidden="true">
+    <a href="about.html">About</a>
+    <a href="archive.html">Archive</a>
+    <a href="reading-list.html">Reading List</a>
+    <a href="#subscribe">Subscribe</a>
+  </div>
+
+  <main id="m">
+
+    <!-- HERO -->
+    <section class="hero">
+      <p class="hero-tag">The Collected Talks</p>
+      <h1 class="hero-h1">
+        <span>PAUL</span>
+        <span class="surname">Gonyea</span>
+      </h1>
+      <div class="hero-bottom">
+        <p class="hero-desc">Twenty years as Senior Minister at the Spiritual Living Center of Atlanta. A body of work about what it means to be fully alive.</p>
+        <div class="hero-ctas">
+          <a href="archive.html" class="btn-fill">
+            Enter the Archive
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+          <a href="about.html" class="btn-line">
+            About Paul
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- MARQUEE -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span class="marquee-item">The Deadly Art of Non-Living</span><span class="marquee-sep">&loz;</span>
+        <span class="marquee-item">Living a Grateful Life</span><span class="marquee-sep">&loz;</span>
+        <span class="marquee-item">The Ecstasy of Aging</span><span class="marquee-sep">&loz;</span>
+        <span class="marquee-item">Dangerous Prayers</span><span class="marquee-sep">&loz;</span>
+        <span class="marquee-item">Believing Always Comes First</span><span class="marquee-sep">&loz;</span>
+        <span class="marquee-item">Do It Anyway</span><span class="marquee-sep">&loz;</span>
+        <span class="marquee-item">Nobody Improves by Dying</span><span class="marquee-sep">&loz;</span>
+        <span class="marquee-item">Forever Living</span><span class="marquee-sep">&loz;</span>
+        <span class="marquee-item">The Deadly Art of Non-Living</span><span class="marquee-sep">&loz;</span>
+        <span class="marquee-item">Living a Grateful Life</span><span class="marquee-sep">&loz;</span>
+        <span class="marquee-item">The Ecstasy of Aging</span><span class="marquee-sep">&loz;</span>
+        <span class="marquee-item">Dangerous Prayers</span><span class="marquee-sep">&loz;</span>
+        <span class="marquee-item">Believing Always Comes First</span><span class="marquee-sep">&loz;</span>
+        <span class="marquee-item">Do It Anyway</span><span class="marquee-sep">&loz;</span>
+        <span class="marquee-item">Nobody Improves by Dying</span><span class="marquee-sep">&loz;</span>
+        <span class="marquee-item">Forever Living</span><span class="marquee-sep">&loz;</span>
+      </div>
+    </div>
+
+    <!-- INTRO SPLIT -->
+    <section class="intro">
+      <div class="intro-left">
+        <p class="intro-eyebrow rv">About the Work</p>
+        <h2 class="intro-heading rv rv-1">The ancient made <em>usable.</em></h2>
+        <p class="intro-text rv rv-2">Paul spent two decades exploring the questions most people avoid — about purpose, about grief, about what happens when you stop playing it safe.</p>
+        <p class="intro-text rv rv-3">His talks draw on philosophy, science, literature, and the daily practice of paying attention. They are not sermons. They are conversations with someone who has spent a long time thinking about what matters.</p>
+      </div>
+      <div class="intro-right">
+        <div class="pillar-row rv">
+          <span class="pillar-num">I</span>
+          <div class="pillar-info">
+            <div class="pillar-name">Health</div>
+            <div class="pillar-desc">The body as a vessel for the mind's highest work.</div>
+          </div>
+        </div>
+        <div class="pillar-row rv rv-1">
+          <span class="pillar-num">II</span>
+          <div class="pillar-info">
+            <div class="pillar-name">Wealth</div>
+            <div class="pillar-desc">Prosperity as evidence of aligned thinking, not accumulation.</div>
+          </div>
+        </div>
+        <div class="pillar-row rv rv-2">
+          <span class="pillar-num">III</span>
+          <div class="pillar-info">
+            <div class="pillar-name">Creative Expression</div>
+            <div class="pillar-desc">The work you were made to do — not the job you were told to take.</div>
+          </div>
+        </div>
+        <div class="pillar-row rv rv-3">
+          <span class="pillar-num">IV</span>
+          <div class="pillar-info">
+            <div class="pillar-name">Relationships</div>
+            <div class="pillar-desc">Connection as the practice ground for every spiritual principle.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUOTE -->
+    <section class="quote">
+      <div class="quote-num rv" aria-hidden="true">&ldquo;</div>
+      <blockquote class="rv rv-1">Non-living is what we are doing when we are responding to the world's rules and the world's expectations, rather than responding to the music of our own heart.</blockquote>
+      <div class="quote-rule rv rv-2"></div>
+      <p class="quote-attr rv rv-3">Paul Gonyea &mdash; The Deadly Art of Non-Living</p>
+    </section>
+
+    <!-- TALKS -->
+    <section class="talks">
+      <div class="talks-top">
+        <div>
+          <p class="talks-label rv">From the Archive</p>
+          <h2 class="talks-h2 rv rv-1">Selected Talks</h2>
+        </div>
+        <a href="archive.html" class="talks-all rv rv-2">View all <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+      </div>
+      <div class="talks-grid">
+        <a href="archive/the-deadly-art-of-non-living.html" class="talk rv">
+          <div class="talk-n">I</div>
+          <div class="talk-cat">Purpose</div>
+          <h3 class="talk-title">The Deadly Art of Non-Living</h3>
+          <p class="talk-ex">I'm not talking about being dead, at least not physically. I'm talking about the way many of us go through life without enjoying all the pleasures that are open to us.</p>
+          <span class="talk-link">Read <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+        </a>
+        <a href="archive/living-a-grateful-life.html" class="talk rv rv-1">
+          <div class="talk-n">II</div>
+          <div class="talk-cat">Gratitude</div>
+          <h3 class="talk-title">Living a Grateful Life</h3>
+          <p class="talk-ex">Gratitude is not a courtesy. It is a creative force — an act of attention so deliberate that it reshapes what comes next.</p>
+          <span class="talk-link">Read <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+        </a>
+        <a href="archive/believing-always-comes-first.html" class="talk rv rv-2">
+          <div class="talk-n">III</div>
+          <div class="talk-cat">The Basics</div>
+          <h3 class="talk-title">Believing Always Comes First</h3>
+          <p class="talk-ex">The world tells you to see it before you believe it. But every great life was built the other way around.</p>
+          <span class="talk-link">Read <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+        </a>
+      </div>
+    </section>
+
+    <!-- BOOKS -->
+    <section class="books">
+      <div class="books-left">
+        <p class="books-label rv">The Lineage</p>
+        <h2 class="books-h2 rv rv-1">What Shaped His Thinking</h2>
+        <p class="books-desc rv rv-2">These are not recommendations — they are sources. Reading them alongside his talks reveals how he made these ideas liveable.</p>
+        <a href="reading-list.html" class="btn-line rv rv-3" style="color:var(--sand)">
+          Full reading list
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+      <div class="books-right">
+        <div class="book rv"><span class="book-t">Science of Mind</span><span class="book-a">Ernest Holmes</span></div>
+        <div class="book rv rv-1"><span class="book-t">The Power of Now</span><span class="book-a">Eckhart Tolle</span></div>
+        <div class="book rv rv-1"><span class="book-t">Tao Te Ching</span><span class="book-a">Lao Tzu</span></div>
+        <div class="book rv rv-2"><span class="book-t">Essays</span><span class="book-a">Ralph Waldo Emerson</span></div>
+        <div class="book rv rv-2"><span class="book-t">The Creative Process in the Individual</span><span class="book-a">Judge Thomas Troward</span></div>
+      </div>
+    </section>
+
+    <!-- SUBSCRIBE -->
+    <section class="subscribe" id="subscribe">
+      <h2 class="sub-h rv">Stay Close</h2>
+      <p class="sub-p rv rv-1">One talk, once a week. No noise — just twenty years of hard-won wisdom in your inbox.</p>
+      <form class="sub-form rv rv-2" action="#" method="POST">
+        <input type="email" class="sub-input" placeholder="Your email address" aria-label="Email address" required>
+        <button type="submit" class="sub-btn">Subscribe</button>
+      </form>
+      <p class="sub-micro rv rv-3">Unsubscribe anytime.</p>
+    </section>
+
+    <!-- FINAL -->
+    <section class="final">
+      <p class="final-tag rv">Begin Anywhere</p>
+      <h2 class="final-h rv rv-1">START READING</h2>
+      <p class="final-p rv rv-2">Twenty years of talks. Thirteen to start with.</p>
+      <div class="final-btns rv rv-3">
+        <a href="archive.html" class="btn-gold">Enter the Archive <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+        <a href="#subscribe" class="btn-ghost">Subscribe</a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="footer-top">
+      <div>
+        <div class="footer-brand">Paul Gonyea</div>
+        <p class="footer-desc">Preserving twenty years of teaching from the Spiritual Living Center of Atlanta.</p>
+      </div>
+      <ul class="footer-links">
+        <li><a href="about.html">About</a></li>
+        <li><a href="archive.html">Archive</a></li>
+        <li><a href="reading-list.html">Reading List</a></li>
+        <li><a href="#subscribe">Subscribe</a></li>
+      </ul>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 Paul Gonyea</span>
+      <span>Site by <a href="https://surgelab.co" target="_blank" rel="noopener">Surge Lab</a></span>
+    </div>
+  </footer>
+
+  <script>
+    const nav=document.querySelector('.nav');
+    window.addEventListener('scroll',()=>{nav.classList.toggle('scrolled',window.scrollY>60)},{passive:true});
+    const tog=document.querySelector('.nav-toggle'),ov=document.querySelector('.mob-overlay');
+    tog.addEventListener('click',()=>{const o=tog.classList.toggle('open');ov.classList.toggle('open');ov.setAttribute('aria-hidden',!o);tog.setAttribute('aria-expanded',o);document.body.style.overflow=o?'hidden':''});
+    ov.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{tog.classList.remove('open');ov.classList.remove('open');ov.setAttribute('aria-hidden','true');tog.setAttribute('aria-expanded','false');document.body.style.overflow=''}));
+    const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('v');io.unobserve(e.target)}})},{threshold:.1,rootMargin:'0px 0px -40px 0px'});
+    document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+    document.querySelectorAll('a[href^="#"]').forEach(a=>{a.addEventListener('click',function(e){const t=document.querySelector(this.getAttribute('href'));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'})}})});
+  </script>
+</body>
+</html>
